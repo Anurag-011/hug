@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Hug Day 🫂</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Playfair Display', serif;
+}
+
+* { box-sizing: border-box; }
+
+/* ===== BACKGROUND ===== */
+:root {
+    --warm-bg:
+        radial-gradient(circle at top, rgba(255,220,160,0.45), transparent 60%),
+        linear-gradient(180deg, #fff3d6, #f2d6a2);
+}
+
+body {
+    background: var(--warm-bg);
+    color: #4a3b2a;
+}
+
+/* ===== SCREENS ===== */
+.screen {
+    position: absolute;
+    inset: 0;
+    background: var(--warm-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s ease;
+}
+
+.screen.active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 2;
+}
+
+/* ===== TEXT ===== */
+.title {
+    font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.sub {
+    margin-top: 14px;
+    font-size: 1.1rem;
+    opacity: 0.85;
+}
+
+.line {
+    font-size: clamp(1.3rem, 4.5vw, 1.9rem);
+    margin: 6px 0;
+}
+
+/* ===== PHOTOS ===== */
+.photo-frame {
+    max-width: 85vw;
+    max-height: 65vh;
+    padding: 10px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #fff, #f0d8a8);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+.photo-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.photo-frame img.show {
+    opacity: 1;
+}
+
+/* ===== HOLD EFFECT ===== */
+.hold-text {
+    font-size: clamp(1.5rem, 5vw, 2.2rem);
+    margin-top: 20px;
+}
+
+.hug-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.arm {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    background: rgba(255,210,150,0.35);
+    transition: transform 3s ease;
+}
+
+.arm.left { left: 0; transform: translateX(-100%); }
+.arm.right { right: 0; transform: translateX(100%); }
+
+.hugging .arm.left { transform: translateX(0); }
+.hugging .arm.right { transform: translateX(0); }
+
+/* ===== FINAL ===== */
+.final {
+    font-size: clamp(2.3rem, 6vw, 3.2rem);
+}
+</style>
+</head>
+
+<body>
+
+<!-- LANDING -->
+<div class="screen active" id="landing">
+    <div class="title">Some hugs don’t need arms.</div>
+    <div class="sub">Tap to begin 🤍</div>
+</div>
+
+<!-- PHOTOS -->
+<div class="screen" id="photos">
+    <div class="photo-frame">
+        <img id="photo">
+    </div>
+</div>
+
+<!-- TEXT PAGE -->
+<div class="screen" id="textPage">
+    <div class="line">I didnt know what Saif meant by</div>
+    <div class="line">mujhe uske paas jana hai</div>
+    <div class="line">mujhe usase milana hai</div>
+    <div class="line">magar mere andar tak ghus gayi hai wo</div>
+    <br>
+    <br>
+    <br>
+    <div class="line"><strong>untill i met you tanmayi</strong></div>
+</div>
+
+<!-- HOLD -->
+<div class="screen" id="hold">
+    <div class="hold-text">Press and hold 🤍</div>
+    <div class="hug-overlay">
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+    </div>
+</div>
+
+<!-- AFTER HUG -->
+<div class="screen" id="after">
+    <div class="line">That’s how it feels when I hug you.</div>
+</div>
+
+<!-- FINAL -->
+<div class="screen" id="final">
+    <div class="final">Happy Hug Day 🫂</div>
+    <div class="sub">Sending hugssss love love love</div>
+</div>
+
+<script>
+const photos = ["hug1.jpg","hug2.jpg","hug3.jpg","hug4.jpg"];
+let started = false;
+let holdTimer;
+
+/* SCREENS */
+function show(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+/* START */
+document.body.addEventListener("click", () => {
+    if (!started) {
+        started = true;
+        show("photos");
+        startPhotos();
+    }
+});
+
+/* PHOTO SEQUENCE */
+function startPhotos() {
+    const img = document.getElementById("photo");
+    let i = 0;
+
+    function next() {
+        if (i >= photos.length) {
+            show("textPage");
+            setTimeout(() => show("hold"), 4500);
+            return;
+        }
+        img.src = photos[i];
+        img.classList.add("show");
+        setTimeout(() => {
+            img.classList.remove("show");
+            i++;
+            setTimeout(next, 700);
+        }, 2300);
+    }
+    next();
+}
+
+/* HOLD */
+const holdScreen = document.getElementById("hold");
+
+function startHold() {
+    holdScreen.classList.add("hugging");
+    holdTimer = setTimeout(() => {
+        show("after");
+        setTimeout(() => show("final"), 3500);
+    }, 3000);
+}
+
+function cancelHold() {
+    holdScreen.classList.remove("hugging");
+    clearTimeout(holdTimer);
+}
+
+document.body.addEventListener("mousedown", startHold);
+document.body.addEventListener("touchstart", startHold);
+document.body.addEventListener("mouseup", cancelHold);
+document.body.addEventListener("touchend", cancelHold);
+</script>
+
+</body>
+</html>
